@@ -722,8 +722,8 @@ function TodayTab(props: {
         <div className="aside">
           <section className="card recipient-card">
             <img
-              src="/images/senior-smile.jpg"
-              alt="Portrait of a smiling older woman"
+              src="/images/care-mum.svg"
+              alt="Cartoon illustration of a daughter caring for her grandmother in a wheelchair"
               className="recipient-photo"
             />
             <div>

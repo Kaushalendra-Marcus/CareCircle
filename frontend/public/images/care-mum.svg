@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#e9f9ee"/>
+  <circle cx="330" cy="60" r="30" fill="#ffd43b" opacity="0.85"/>
+  <ellipse cx="200" cy="356" rx="140" ry="18" fill="#1d1d1f" opacity="0.08"/>
+  <!-- wheelchair back frame -->
+  <g>
+    <rect x="196" y="150" width="14" height="120" rx="7" fill="#6c757d"/>
+    <rect x="100" y="252" width="120" height="16" rx="8" fill="#495057"/>
+    <rect x="100" y="252" width="16" height="80" rx="8" fill="#495057"/>
+    <rect x="204" y="252" width="16" height="80" rx="8" fill="#495057"/>
+  </g>
+  <!-- granny -->
+  <g>
+    <rect x="128" y="286" width="30" height="34" rx="10" fill="#f2c69d"/>
+    <rect x="186" y="286" width="30" height="34" rx="10" fill="#f2c69d"/>
+    <ellipse cx="143" cy="336" rx="17" ry="9" fill="#8a5a3b"/>
+    <ellipse cx="201" cy="336" rx="17" ry="9" fill="#8a5a3b"/>
+    <rect x="120" y="196" width="104" height="100" rx="26" fill="#5f6ce0"/>
+    <rect x="150" y="196" width="44" height="100" rx="10" fill="#f472b6"/>
+    <circle cx="161" cy="216" r="3" fill="#fff"/>
+    <circle cx="161" cy="232" r="3" fill="#fff"/>
+    <circle cx="172" cy="132" r="46" fill="#f2c69d"/>
+    <path d="M130 124 q-6 -40 42 -40 q48 0 42 40 q-4 -22 -42 -22 q-38 0 -42 22z" fill="#ced4da"/>
+    <circle cx="172" cy="102" r="14" fill="#ced4da"/>
+    <circle cx="157" cy="134" r="4.4" fill="#1d1d1f"/>
+    <circle cx="187" cy="134" r="4.4" fill="#1d1d1f"/>
+    <path d="M152 152 q20 14 40 0" fill="none" stroke="#b23a48" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="148" cy="146" r="5" fill="#ffa8a8" opacity="0.8"/>
+    <circle cx="196" cy="146" r="5" fill="#ffa8a8" opacity="0.8"/>
+    <rect x="160" y="172" width="24" height="28" rx="9" fill="#f2c69d"/>
+    <!-- folded hands -->
+    <ellipse cx="172" cy="252" rx="26" ry="13" fill="#f2c69d"/>
+  </g>
+  <!-- big wheels -->
+  <g>
+    <circle cx="112" cy="300" r="52" fill="none" stroke="#343a40" stroke-width="9"/>
+    <circle cx="112" cy="300" r="10" fill="#343a40"/>
+    <path d="M112 252 v96 M64 300 h96 M78 266 l68 68 M146 266 l-68 68" stroke="#86868b" stroke-width="4"/>
+    <circle cx="232" cy="300" r="52" fill="none" stroke="#343a40" stroke-width="9"/>
+    <circle cx="232" cy="300" r="10" fill="#343a40"/>
+    <path d="M232 252 v96 M184 300 h96 M198 266 l68 68 M266 266 l-68 68" stroke="#86868b" stroke-width="4"/>
+  </g>
+  <!-- daughter -->
+  <g>
+    <rect x="258" y="268" width="26" height="62" rx="10" fill="#1d5f8a"/>
+    <rect x="292" y="268" width="26" height="62" rx="10" fill="#1d5f8a"/>
+    <ellipse cx="271" cy="344" rx="18" ry="9" fill="#8a5a3b"/>
+    <ellipse cx="305" cy="344" rx="18" ry="9" fill="#8a5a3b"/>
+    <path d="M246 268 q0 -70 18 -96 h44 q18 26 18 96z" fill="#f472b6"/>
+    <rect x="272" y="168" width="24" height="30" rx="9" fill="#ffd9b8"/>
+    <circle cx="284" cy="128" r="42" fill="#ffd9b8"/>
+    <path d="M244 120 q-6 -46 40 -46 q46 0 40 46 q-2 -20 -16 -24 q0 12 -8 14 q-4 -16 -24 -18 q-22 -2 -32 28z" fill="#5c3a21"/>
+    <circle cx="269" cy="130" r="4.4" fill="#1d1d1f"/>
+    <circle cx="299" cy="130" r="4.4" fill="#1d1d1f"/>
+    <path d="M270 148 q14 12 28 0" fill="none" stroke="#b23a48" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="261" cy="142" r="5" fill="#ffa8a8" opacity="0.8"/>
+    <!-- hand on granny's shoulder -->
+    <path d="M250 210 q-22 20 -34 44" fill="none" stroke="#ffd9b8" stroke-width="17" stroke-linecap="round"/>
+  </g>
+  <g fill="#ff6b6b">
+    <path d="M64 84 c-3.4 -4.4 -11 -2.6 -11 3 c0 5 6.4 8.4 11 12 c4.6 -3.6 11 -7 11 -12 c0 -5.6 -7.6 -7.4 -11 -3z"/>
+  </g>
+</svg>
