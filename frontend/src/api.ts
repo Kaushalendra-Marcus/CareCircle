@@ -1,4 +1,6 @@
-const V1 = "/api/v1";
+const VITE_API_URL =
+  ((import.meta as unknown as { env?: Record<string, string> }).env?.VITE_API_URL || "").replace(/\/$/, "");
+const V1 = `${VITE_API_URL}/api/v1`;
 
 export interface Task {
   id: number;
