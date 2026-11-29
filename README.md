@@ -2,7 +2,7 @@
 
 **Care is easier when everyone is in the loop.**
 
-**Live demo:** UI → https://care-circle-yadavkausha4a5-gmailcoms-projects.vercel.app ·
+**Live demo:** UI → https://care-circle-pink.vercel.app ·
 API → https://carecircle-api-e6ge.onrender.com (`/docs` for interactive docs)
 
 ## 1. Problem statement

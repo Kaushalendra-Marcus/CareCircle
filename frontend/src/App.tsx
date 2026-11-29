@@ -996,7 +996,7 @@ function FamilyTab({
   return (
     <div className="narrow">
       <section className="feature flip">
-        <img src="/images/consult.jpg" alt="Doctor in consultation with a patient" />
+        <img src="/images/family-cartoon.svg" alt="Cartoon illustration of a smiling family — grandparents, parents and children" />
         <div className="feature-copy">
           <h2>One family, one place.</h2>
           <p>
