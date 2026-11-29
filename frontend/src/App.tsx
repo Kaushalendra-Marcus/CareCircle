@@ -401,8 +401,8 @@ function Hero({
         </div>
         <div className="hero-img">
           <img
-            src="/images/family-table.jpg"
-            alt="Elderly couple smiling together at their kitchen table"
+            src="/images/family-cartoon.svg"
+            alt="Cartoon illustration of a smiling family caring together"
           />
         </div>
       </div>
