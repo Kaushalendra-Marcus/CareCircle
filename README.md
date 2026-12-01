@@ -2,185 +2,183 @@
 
 **Care is easier when everyone is in the loop.**
 
-**Live demo:** UI → https://care-circle-pink.vercel.app ·
-API → https://carecircle-api-e6ge.onrender.com (`/docs` for interactive docs)
+[![Live UI](https://img.shields.io/badge/UI-Live-success?style=for-the-badge&logo=vercel)](https://care-circle-pink.vercel.app)
+[![API Docs](https://img.shields.io/badge/API-Docs-blue?style=for-the-badge&logo=fastapi)](https://carecircle-api-e6ge.onrender.com/docs)
+[![Video Walkthrough](https://img.shields.io/badge/Walkthrough-Loom-red?style=for-the-badge&logo=loom)](https://www.loom.com/share/e0c5cf1e81de42c8bc2739fcfb9e9ad4)
+![Tests](https://img.shields.io/badge/tests-10_passed-success?style=for-the-badge)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 
-## 1. Problem statement
+<img src="https://skillicons.dev/icons?i=react,ts,vite,py,fastapi,postgres,docker,nginx" alt="Tech stack icons" />
 
-Families coordinating an ageing parent's care do it over WhatsApp and phone
-calls: who gave the evening medicine, whether the appointment is booked, what
-changed today. Information scatters, doses get missed or doubled, and nobody
-has one reliable picture of the day.
+## Links
 
-## 2. Solution
+* **Live app:** https://care-circle-pink.vercel.app
+* **API + interactive docs:** https://carecircle-api-e6ge.onrender.com/docs
+* **Video walkthrough (5 min):** https://www.loom.com/share/e0c5cf1e81de42c8bc2739fcfb9e9ad4
+* **Repository:** https://github.com/Kaushalendra-Marcus/CareCircle
 
-CareCircle Lite gives one family one shared place: today's tasks grouped as
-**overdue / due / done**, one-tap completion recording **who + when**, and an
-**"Ask about today"** assistant that streams answers grounded strictly in the
-day's real records. Runs with `docker compose up --build`.
+## The problem
 
-## 3. Features
+Families looking after an ageing parent coordinate over WhatsApp and phone
+calls: who gave the evening medicine, whether the doctor visit is booked,
+what changed today. Details scatter, doses get missed or doubled, and nobody
+holds one reliable picture of the day.
 
-- Today dashboard: overdue / due / completed groups with counts, progress,
-  empty states, instant updates, relative times, assignee + completion attribution
-- Task CRUD: validated add/edit form (bottom sheet), two-tap delete, snooze (+2h)
-- One-tap Taken with member picker; stale-version and double-complete return 409
-- Assistant: real SSE streaming (`token`/`done`/`error` JSON events), prompt
-  chips, stop button, grounded template fallback, optional Groq LLM
-- Every assistant interaction logged (question, context, answer, latency, model)
-- Meds tab with adherence ring, Activity timeline, Family tab with per-member counts
-- Warm Aurviz-inspired UI: Inter, dark pill CTAs, Lucide SVG icons, real photography
+## The solution
 
-## 4. Screenshots
+CareCircle Lite gives one family one shared place. Today's tasks are grouped
+as overdue, due and done. Marking done records who did it and when. An
+"Ask about today" assistant answers from the day's real records over a live
+stream, and every answer is logged for review.
 
-Run it and open http://localhost:5173 — Today (hero + plan), Meds
-(adherence), Activity (timeline), Family (attribution).
+## Features
 
-## 5. Technology stack
+* **Today dashboard:** overdue, due and completed groups with live counts,
+  progress bar, empty states, relative times, assignee and completion credit
+* **Task management:** validated add and edit form, two-tap delete, snooze a
+  task by 2 hours, reopen from done
+* **One-tap Taken:** member picker records who and when; stale edits and
+  double completion return 409 instead of silent overwrites
+* **Assistant:** real server-sent streaming, prompt chips, stop button,
+  session history on its own tab plus a compact box on Today; Groq LLM when a
+  key is set, grounded templates otherwise
+* **Interaction logs:** question, exact context, answer, latency and model
+  stored per stream, viewable in history
+* **Meds tab** with adherence ring, **Activity** timeline, **Family** tab with
+  per-member counts and relationship-aware member creation
+* **Design:** warm Aurviz-inspired theme, Inter type, dark pill actions,
+  Lucide SVG icons only, real caregiving photography, responsive from phones
+  to desktops
 
-| Layer | Choice |
-|---|---|
-| Frontend | React 18 + TypeScript + Vite, hand-rolled CSS (Aurviz theme), Lucide SVGs, custom API layer |
-| Backend | Python, FastAPI, Pydantic v2, SQLAlchemy 2.x, Alembic, psycopg 3 |
-| DB | PostgreSQL 16 |
-| Streaming | SSE (`text/event-stream`), real server chunks |
-| LLM | Groq (`openai/gpt-oss-20b` default) or grounded template fallback |
-| Tests | pytest + FastAPI TestClient (SQLite) |
-| Infra | Docker Compose (db + api + web), persistent volume, healthchecks |
+## How to run it
 
-**Deliberate deviations from a "standard" stack:** no Tailwind/shadcn (the
-custom CSS already delivers the required warm theme with zero build weight);
-no TanStack Query/React Hook Form/Zod (the app's data needs fit a small typed
-`api.ts` + controlled form with validation); no React Router (4 tabs, no deep
-links needed); no separate completion-history table (completion lives on the
-task — right scope for an MVP).
-
-## 6. Architecture overview
-
-```
-browser ──▶ nginx (web:80→5173) ──/api/*──▶ FastAPI (api:8000) ──▶ Postgres (db:5432)
-                                            │  ├─ /api/v1/tasks, /today, /recipients, /family-members
-                                            │  ├─ /api/v1/assistant/ask (SSE) + /history
-                                            │  └─ entrypoint: wait-db → alembic upgrade → seed → uvicorn
-```
-
-## 7. API endpoints (`/api/v1`)
-
-- `GET /health` · `POST /seed` · `POST /seed/reset` (reset demo data)
-- `GET /recipients`, `GET /recipients/{id}`
-- `GET /family-members[?care_recipient_id]`, `GET /family-members/{id}`, `POST /family-members`
-- `POST /tasks` (201; 404 unknown recipient/assignee; 422 bad priority/title), `GET /tasks[?status&care_recipient_id]`, `GET /tasks/{id}`, `PATCH /tasks/{id}` (409 stale version), `DELETE /tasks/{id}` (204), `POST /tasks/{id}/complete` (409 already done), `POST /tasks/{id}/reopen`
-- `GET /today?care_recipient_id=` → `{date, recipient, summary{total,completed,pending,overdue}, overdue, due, done}`
-- `POST /assistant/ask` (SSE) · `GET /assistant/history`
-- Interactive docs: http://localhost:8000/docs
-
-## 8. Database schema overview
-
-- `care_recipients(id, name, date_of_birth, timezone, notes, …)` — timezone drives "today" (default Asia/Kolkata)
-- `family_members(id, care_recipient_id→recipients, name, relationship, avatar_url, …)`
-- `care_tasks(id, care_recipient_id→recipients, title, description, task_type, due_at TIMESTAMPTZ, status[pending|completed|cancelled], priority, assigned_member_id→members, completed_by_member_id→members, completed_at, version, …)` — indexed on status, due_at
-- `assistant_interactions(id, care_recipient_id, family_member_id, question, context_sent, answer, latency_ms, model_name, …)`
-
-## 9. AI streaming architecture
-
-`POST /assistant/ask` → gather today's tasks + recipient + members → build
-text context → Groq if `GROQ_API_KEY` set else grounded template (intent
-matching: pending/overdue/morning/evening/medicine/person + medical-advice
-refusal) → `StreamingResponse` yields `data: {"type":"token",…}` per word
-(~30ms), then persists the log row and yields `{"type":"done",
-"interaction_id"}`. Client parses JSON events progressively (no fake typing)
-and supports AbortController stop; disconnects are still logged as interrupted.
-
-## 10. AI logging implementation
-
-One `assistant_interactions` row per stream: exact question, exact context
-sent, full answer, `latency_ms` (request start → generation complete), model
-name (`template` or Groq model), recipient/member IDs. Never logs API keys.
-`GET /assistant/history` returns the latest 50.
-
-## 11. How to run with Docker Compose
+One command starts the database, API and UI:
 
 ```bash
 docker compose up --build
 ```
 
-- UI → http://localhost:5173 · API → http://localhost:8000 · DB → localhost:5432
-- If port 5432 is taken: `DB_HOST_PORT=5433 docker compose up --build`
-- Fresh boot auto-migrates (Alembic) and seeds the demo family.
-- Stop: `docker compose down` (data persists in `pgdata`; `down -v` wipes it).
+* UI on http://localhost:5173
+* API on http://localhost:8000 (docs on `/docs`)
+* Postgres on localhost:5432
+* If port 5432 is taken: `DB_HOST_PORT=5433 docker compose up --build`
 
-## 12. Environment variables
+Fresh boot auto-migrates (Alembic) and seeds the demo family. Stop with
+`docker compose down` (data persists; `down -v` wipes it).
 
-See `.env.example`. `DATABASE_URL`, `SEED_DEMO=true`, `DB_HOST_PORT=5432`,
-optional `GROQ_API_KEY` + `GROQ_MODEL` (default `openai/gpt-oss-20b`).
-Without a key the template assistant is used — still streamed, still logged.
+Local development without Docker:
 
-## 13. How to run tests
+```bash
+cd backend && pip install -r requirements.txt && SEED_DEMO=true uvicorn app.main:app --reload
+cd frontend && npm install && npm run dev
+```
+
+## Environment variables
+
+See `.env.example`. Main ones: `DATABASE_URL`, `SEED_DEMO`, `DB_HOST_PORT`,
+optional `GROQ_API_KEY` plus `GROQ_MODEL` (default `openai/gpt-oss-20b`).
+Without a key the template assistant is used, still streamed and logged.
+Never commit `.env`; it is gitignored.
+
+## How to run tests
 
 ```bash
 cd backend && pip install -r requirements.txt && python -m pytest -q
 ```
 
-9 tests, all deterministic (timestamps relative to now): today grouping +
-summary, timezone overdue, completion attribution + double-done 409,
-nonexistent-task 404, creation validation (3 cases), cancelled exclusion,
-delete flow, assistant real-data + logging, no-invented-completions.
-Migrations are verified separately against real Postgres (`alembic upgrade head`, twice for idempotence).
+10 tests, all deterministic: today grouping and summary, timezone-aware
+overdue, completion credit plus double-done 409, missing-task 404, creation
+validation, cancelled-task exclusion, delete flow, assistant answers from real
+data with logging, and no invented completions. Migrations are verified
+separately against real Postgres.
 
-## 14. Seed data and reset commands
+## Seed data and reset
 
-- Auto-seed on boot (`SEED_DEMO=true`): Mum (Asia/Kolkata) + Ravi/Priya/Ananya;
-  6 tasks relative to now (mix of overdue/due/done with who+when). Idempotent.
-- `POST /api/v1/seed` — top up demo data anytime.
-- `POST /api/v1/seed/reset` — delete Mum's tasks and re-seed (documented reset).
-- Fresh DB from scratch: `docker compose down -v && docker compose up --build`.
+* Auto-seed on boot: Mum (Asia/Kolkata) with Ravi, Priya and Ananya; 6 tasks
+  relative to now, always a mix of overdue, due and done with who plus when.
+  Strictly idempotent, one demo task per title.
+* `POST /api/v1/seed` tops up demo data any time.
+* `POST /api/v1/seed/reset` deletes Mum's tasks and re-seeds cleanly.
 
-## 15. Design decisions
+## API endpoints (`/api/v1`)
 
-- **Overdue/due derived, never stored**; `cancelled` excluded everywhere.
-- **Done = completed today (recipient-local date)** — a late finish still shows as completed, never overdue.
-- **Recipient timezone** (Asia/Kolkata) defines "today"; naive datetimes assumed UTC.
-- **Optimistic concurrency** (`version` → 409) instead of auth — right for a no-login family pilot.
-- **No login**: member picker records attribution;signup friction would kill a tired-caregiver pilot.
-- **Template assistant** grounded in SQL rows with intent matching + medical refusal; LLM is an upgrade path, not a dependency.
-- **create_all + Alembic**: Alembic is the upgrade source of truth; `create_all` keeps `uvicorn app.main:app` runnable for local dev.
+* `GET /health`, `POST /seed`, `POST /seed/reset`
+* `GET /recipients`, `GET /recipients/{id}`
+* `GET /family-members`, `GET /family-members/{id}`, `POST /family-members`
+* `POST /tasks`, `GET /tasks`, `GET /tasks/{id}`, `PATCH /tasks/{id}`,
+  `DELETE /tasks/{id}`, `POST /tasks/{id}/complete`, `POST /tasks/{id}/reopen`
+* `GET /today?care_recipient_id=` returns date, recipient,
+  summary (total, completed, pending, overdue), overdue, due, done
+* `POST /assistant/ask` (SSE: token, done, error JSON events),
+  `GET /assistant/history`
 
-## 16. Trade-offs
+## Database schema
 
-- Custom CSS instead of Tailwind/shadcn; custom `api.ts` instead of TanStack Query; controlled form instead of RHF/Zod; tabs instead of Router — each cuts dependency weight with no UX loss at this scope.
-- Latency includes stream pacing (~30ms/word), so it measures interaction time, not pure model time.
-- Seed demo is one family; multi-tenancy needs auth + scoping (see §18).
+* `care_recipients`: id, name, date of birth, timezone, notes, timestamps
+* `family_members`: id, recipient link, name, relationship, avatar url
+* `care_tasks`: id, recipient link, title, description, task type, due time
+  (timestamptz), status (pending, completed, cancelled), priority, assignee
+  link, completed-by link, completed time, optimistic version; indexes on
+  status and due time
+* `assistant_interactions`: id, recipient and member links, question, context
+  sent, answer, latency ms, model name, timestamp
 
-## 17. Limitations
+## AI streaming and logging
 
-- Single family, no authentication/authorization.
-- Template assistant handles common intents; unusual phrasings fall back to a full-day summary.
-- No push reminders, no recurring-task engine (snooze only), no offline support.
-- Times displayed in the browser's locale, not forced to recipient tz.
+`POST /assistant/ask` gathers today's tasks plus recipient and member
+context, builds a text context, calls Groq when configured else a grounded
+template with intent matching (pending, overdue, morning, evening, medicine,
+per-person, per-member lists) plus a medical-advice refusal. The answer
+streams word by word as SSE JSON events, then the full interaction is stored
+with latency and model name. Disconnects are still logged as interrupted.
 
-## 18. What I would build next
+## Design choices and assumptions
 
-1. Login (passkeys/magic link) + per-family scoping.
-2. Recurring schedules + push reminders (e.g. WhatsApp) for overdue > 1h.
-3. Voice input for "Ask about today".
-4. Alembic autogenerate in CI; nightly carry-forward of overdue.
+* Overdue and due are derived, never stored. Done means completed today in
+  the recipient's local date, so a late finish still shows as completed.
+  Cancelled tasks never appear. Naive datetimes are treated as UTC.
+* Optimistic concurrency with a version column instead of logins fits a
+  no-password family pilot; the member picker records credit without signup
+  friction.
+* The template assistant answers only from SQL rows and says plainly when
+  information is missing; the LLM path carries the same grounding rules in
+  its system prompt.
+* Alembic owns upgrades; `create_all` stays so plain `uvicorn` still works
+  for local runs.
+* Custom CSS instead of Tailwind, a small typed API client instead of TanStack
+  Query, controlled forms instead of form libraries, tabs instead of a
+  router. Each cuts weight with no UX loss at this scope.
+* Stream latency includes pacing between words, so it measures interaction
+  time, not pure model time.
 
-## 19. AI tools used and what they helped with
+## What I would do next with more time
 
-- **Muse Spark (OpenCode agent)**: scaffolded repo/compose, drafted
-  FastAPI routers + React UI + tests from my direction, debugged the
-  SQLite-naive-datetime failure and the first-boot seed race (fixed by seeding
-  in the container entrypoint as well as app lifespan). I reviewed, tested,
-  and can explain every file; grouping rules, concurrency design, template
-  wording, and theme extraction (docs + live CSS) are my decisions.
+1. Real login with per-family data scoping
+2. Recurring schedules plus reminders for long-overdue tasks
+3. Voice input for "Ask about today"
+4. CI migrations check and a nightly overdue carry-forward job
 
-## 20. Credits & time
+## AI tools used
 
-- Icons: Lucide (`lucide-static`, ISC). Photography: Unsplash License
-  (pills, senior portrait) plus Flickr works used unmodified with credit —
-  "A Caregiver Finds the Time" by fairfaxcounty (CC BY-ND), "Medical Care at
-  the Aged Persons Center" by UN Women Gallery (CC BY-NC-ND), and a doctor
-  consultation by ILO in Asia and the Pacific (CC BY-NC-ND) — all in
-  `frontend/public/images/`.
-- ~5h core build + theming iterations; compliance pass (v1 API, Alembic,
-  timezone logic, JSON SSE, 9 tests, docs) on top.
+Muse Spark (OpenCode agent): repo and compose scaffolding, FastAPI and React
+drafts from my direction, test and migration debugging, theme extraction from
+reference CSS, deployment wiring. I reviewed, ran and can explain every file;
+grouping rules, concurrency design, template wording and trade-offs are my
+own decisions.
+
+## Time spent
+
+About 5 hours on the core build, plus theming, compliance and deployment
+iterations on top.
+
+## Credits
+
+* Icons: Lucide (`lucide-static`, ISC license)
+* Photography: Unsplash License (pills, senior portrait) and Flickr works
+  used unmodified with credit: "A Caregiver Finds the Time" by fairfaxcounty
+  (CC BY-ND), "Medical Care at the Aged Persons Center" by UN Women Gallery
+  (CC BY-NC-ND), doctor consultation by ILO in Asia and the Pacific
+  (CC BY-NC-ND)
